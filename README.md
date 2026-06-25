@@ -65,7 +65,7 @@ Each skill contains:
 - [Arcium Docs](https://docs.arcium.com/developers/) — agents without MCP can use [llms.txt](https://docs.arcium.com/llms.txt) (index) or [llms-full.txt](https://docs.arcium.com/llms-full.txt) (full)
 - [Docs MCP server](https://docs.arcium.com/mcp)
 - [Examples Repo](https://github.com/arcium-hq/examples)
-- [setup-arcium](https://github.com/arcium-hq/setup-arcium) — GitHub Action installing the Arcium + Anchor + Solana toolchain for CI; configure v0.10.x versions explicitly
+- [setup-arcium](https://github.com/arcium-hq/setup-arcium) — GitHub Action installing the Arcium + Anchor + Solana toolchain for CI; configure v0.11.x versions explicitly
 - [TypeScript SDK API](https://ts.arcium.com/api)
 
 ## License

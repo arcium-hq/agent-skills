@@ -45,7 +45,8 @@
 | `.filter()` compile error | Variable-length output unsupported | Manual loop with fixed-size array + count |
 | `<<` compile error | Left shift unsupported in Arcis | Multiply by powers of 2 |
 | Float result wrong/clamped | Computed value outside `[-2^75, 2^75)` | Validate range or use integers |
-| Enum in circuit fails | Enums unsupported in Arcis | `u8` constants + validation |
+| Enum as circuit input/output fails | Enums supported in-circuit (v0.11+) but not as instruction input/output | `u8` constants + validation at the boundary |
+| Callback runs out of compute units | `callback_cu_limit` (v0.11 7th `queue_computation` arg) default too low for a heavy callback | Pass an explicit `callback_cu_limit` instead of `0` |
 | Recursion compile error | Fixed circuit structure required | Iterative loop with fixed bounds |
 
 ## MXE Public Key is Null

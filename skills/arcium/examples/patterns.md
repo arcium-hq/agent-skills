@@ -236,7 +236,7 @@ for i in 0..MAX_ITEMS {
 
 ## 8. Option-Like Pattern
 
-Replace `Option<T>` with explicit flag:
+`Option<T>` is supported inside circuits as of v0.11 (full combinator surface — `.is_some()`, `.unwrap_or(default)`, `.map(f)`, `.and_then(f)`, etc.). Use it directly for internal logic. The explicit-flag struct below is only needed when the value crosses the instruction boundary, since `Option<T>` cannot be a circuit **input or output**:
 
 ```rust
 #[derive(Copy, Clone)]
@@ -265,7 +265,9 @@ if maybe.is_some {
 Use enums for game state, validate transitions before processing:
 
 ```rust
-// In Solana program (not circuit — enums not supported in Arcis)
+// Solana-program account state machine. Arcis supports enums in-circuit as of
+// v0.11 (no explicit discriminants, not usable as circuit input/output), but
+// game-state validation like this belongs in the program, not the circuit.
 #[repr(u8)]
 pub enum GameState {
     Initial = 0,

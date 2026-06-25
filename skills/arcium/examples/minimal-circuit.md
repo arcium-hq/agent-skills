@@ -63,7 +63,7 @@ pub mod adder {
         queue_computation(
             ctx.accounts, offset, args,
             vec![AddCallback::callback_ix(offset, &ctx.accounts.mxe_account, &[])?],
-            1, 0,
+            1, 0, 0, // num_callback_txs, cu_price_micro, callback_cu_limit (v0.11: 7th arg, 0 = default)
         )?;
         Ok(())
     }
@@ -73,7 +73,7 @@ pub mod adder {
         ctx: Context<AddCallback>,
         output: SignedComputationOutputs<AddOutput>,
     ) -> Result<()> {
-        // Canonical v0.10 pattern: explicit match for debuggability.
+        // Canonical v0.10+ pattern: explicit match for debuggability.
         // verify_output() returns Err for failed computations, BLS verification,
         // or output deserialization. Inspect Arcium failure events for root cause.
         let o = match output.verify_output(

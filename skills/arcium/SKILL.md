@@ -17,14 +17,14 @@ license: MIT
 compatibility: Bundled mcp.json configures the Arcium MCP server automatically.
 metadata:
   author: arcium-hq
-  version: "2.1"
+  version: "2.2"
 ---
 
 # Arcium
 
 Encrypted computation on Solana via MPC. Data stays encrypted during computation. Your confidential app — a Solana program + Arcis circuits (the Rust circuit framework) + an on-chain metadata account — is an **MXE** (MPC eXecution Environment). The `arcium` CLI (wraps Anchor) handles init, build, test, and deploy — use MCP for current flags and options.
 
-> **Targets Arcium v0.10.x** (Anchor 1.0.2, Solana 3.1.10). Upgrading from v0.9.x? See the [v0.9 → v0.10 migration guide](https://docs.arcium.com/developers/migration/migration-v0.9.0-to-v0.10.0) — breaking changes include `init_comp_def` → `init_computation_def`, npm `@coral-xyz/anchor` → `@anchor-lang/core`, and `Box<…>` required on queue-side Arcium accounts.
+> **Targets Arcium v0.11.x** (Anchor 1.0.2, Solana 3.1.10 — unchanged from v0.10.x). Upgrading from v0.10.x? See the [v0.10 → v0.11 migration guide](https://docs.arcium.com/developers/migration/migration-v0.10.0-to-v0.11.0) — the one app-facing breaking change is `queue_computation`'s new 7th arg `callback_cu_limit: u32` (pass `0` for default). v0.11 also adds Arcis enums and `Option<T>` (additive; not usable as circuit input/output). Coming from v0.9.x? Do the [v0.9 → v0.10 migration](https://docs.arcium.com/developers/migration/migration-v0.9.0-to-v0.10.0) first (`init_comp_def` → `init_computation_def`, `@coral-xyz/anchor` → `@anchor-lang/core`, `Box<…>` on queue-side accounts).
 
 **MCP Tools**: `search_arcium_docs` for discovery (returns page path), then `query_docs_filesystem_arcium_docs` with `cat <path>.mdx` for full-page reads (e.g., `cat /developers/arcis/mental-model.mdx`).
 
@@ -58,6 +58,7 @@ Arcium apps have three coupled surfaces. Most bugs are mismatches across their b
 - `.reveal()` and `.from_arcis()` cannot be called inside conditionals (exception: compile-time constant conditions; also forbidden inside non-constant `match` arms and guards)
 - All data must be fixed-size — no `Vec`, `String`, `HashMap`; use `[T; N]`
 - Pattern matching (`match`, `if let`, `matches!`) is supported in v0.10+. Last `match` arms cannot have guards. Let chains require `edition = "2024"` in `encrypted-ixs/Cargo.toml`.
+- Enums and `Option<T>` are supported in v0.11+ (full `Option` combinator surface — `.unwrap_or`, `.map`, `.and_then`, etc.). Two constraints: neither can be a circuit input or output, and enum discriminants cannot be set explicitly.
 
 ## Intent Router
 
@@ -79,7 +80,7 @@ Identify what you're building, then read the linked reference before coding. For
 | Deployment (devnet/mainnet) | — | "arcium deploy cluster-offset" |
 | CI / GitHub Actions | [setup-arcium](https://github.com/arcium-hq/setup-arcium) | "arcium github actions ci" |
 | Version / installation requirements | [installation docs](https://docs.arcium.com/developers/installation) | "arcium installation anchor solana" |
-| Upgrading from v0.9.x to v0.10.x | [migration guide](https://docs.arcium.com/developers/migration/migration-v0.9.0-to-v0.10.0) | "v0.10 migration" |
+| Upgrading to v0.11.x (`callback_cu_limit`, enums/`Option`) | [migration guide](https://docs.arcium.com/developers/migration/migration-v0.10.0-to-v0.11.0) | "v0.11 migration" |
 | Closing MXE / comp def to reclaim rent | — | "deactivate close computation definition" |
 
 ## Core Pattern: Three Functions
@@ -105,7 +106,7 @@ pub fn flip(ctx: Context<Flip>, offset: u64, ...) -> Result<()> {
     let args = ArgBuilder::new()...build();
     queue_computation(ctx.accounts, offset, args,
         vec![FlipCallback::callback_ix(offset, &ctx.accounts.mxe_account, &[])?],
-        1, 0,
+        1, 0, 0, // num_callback_txs, cu_price_micro, callback_cu_limit (v0.11: 7th arg, 0 = default)
     )?;
     Ok(())
 }
@@ -206,10 +207,10 @@ For detailed error solutions: [troubleshooting.md](references/troubleshooting.md
 
 - **MCP tools** (primary for API details, CLI flags, deployment, versions): `search_arcium_docs` + `query_docs_filesystem_arcium_docs` — [docs.arcium.com/mcp](https://docs.arcium.com/mcp)
 - **Docs**: [docs.arcium.com/developers](https://docs.arcium.com/developers/) — no-MCP fallback: [llms.txt](https://docs.arcium.com/llms.txt) (index), [llms-full.txt](https://docs.arcium.com/llms-full.txt) (full)
-- **v0.9 → v0.10 migration**: [migration guide](https://docs.arcium.com/developers/migration/migration-v0.9.0-to-v0.10.0)
+- **v0.10 → v0.11 migration**: [migration guide](https://docs.arcium.com/developers/migration/migration-v0.10.0-to-v0.11.0) — `callback_cu_limit` 7th arg on `queue_computation`, Arcis enums and `Option<T>`
 - **Account lifecycle / closing**: [account-lifecycle](https://docs.arcium.com/developers/program/account-lifecycle) — `deactivate-computation-definition` → TTL (180 slots) → `close-computation-definition` / `close-mxe`
 - **Examples**: [github.com/arcium-hq/examples](https://github.com/arcium-hq/examples)
-- **CI / GitHub Actions**: [github.com/arcium-hq/setup-arcium](https://github.com/arcium-hq/setup-arcium) — GitHub Action for CI toolchain installs; set Arcium/Anchor/Solana versions explicitly for v0.10.x instead of relying on defaults
+- **CI / GitHub Actions**: [github.com/arcium-hq/setup-arcium](https://github.com/arcium-hq/setup-arcium) — GitHub Action for CI toolchain installs; set Arcium/Anchor/Solana versions explicitly for v0.11.x instead of relying on defaults
 - **TypeScript SDK**: `@arcium-hq/client` + `@arcium-hq/reader` (subscribe to computation events) — [ts.arcium.com/api](https://ts.arcium.com/api)
 - **Patterns**: [patterns.md](examples/patterns.md) — curated circuit patterns (stateless, stateful, multi-party, randomness, packing, threshold signing, sealing)
 - **Troubleshooting**: [troubleshooting.md](references/troubleshooting.md) — hard-to-debug errors
